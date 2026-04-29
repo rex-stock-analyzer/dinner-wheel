@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今晚吃什麼？👼</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --blue: #1a7fe8;
+    --blue-dark: #1155cc;
+    --blue-light: #e8f4ff;
+    --blue-mid: #b8dcff;
+    --red: #e63030;
+    --white: #fff;
+    --text-dark: #1a3a6e;
+  }
+  html, body {
+    min-height: 100vh;
+    font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+  }
+  body {
+    background: radial-gradient(ellipse at 60% 0%, #d6eeff 0%, #b8dcff 40%, #cce8ff 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 60px;
+    min-height: 100vh;
+  }
+
+  /* Stars deco */
+  .bg-stars {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.65);
+    animation: twinkle 3s infinite;
+  }
+  @keyframes twinkle {
+    0%,100%{opacity:0.5;transform:scale(1);}
+    50%{opacity:1;transform:scale(1.4);}
+  }
+
+  .content { position: relative; z-index: 1; width: 100%; max-width: 440px; display:flex; flex-direction:column; align-items:center; }
+
+  /* Angel */
+  .dora-wrap { margin-bottom: 2px; animation: dora-bounce 2.5s ease-in-out infinite; }
+  @keyframes dora-bounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);} }
+
+  .badge {
+    background: rgba(255,255,255,0.75);
+    border: 2px solid #90c4f5;
+    border-radius: 40px;
+    padding: 5px 20px;
+    font-size: 13px;
+    color: #2e7abf;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    box-shadow: 0 2px 8px rgba(26,95,168,0.10);
+  }
+  .main-title {
+    font-size: 32px;
+    font-weight: 900;
+    color: #1a5fa8;
+    text-shadow: 0 3px 0 rgba(255,255,255,0.9), 0 1px 8px rgba(26,95,168,0.15);
+    margin-bottom: 4px;
+    letter-spacing: 2px;
+  }
+  .sub-title { font-size: 13px; color: #2e7abf; margin-bottom: 20px; }
+
+  /* Wheel */
+  .wheel-wrap {
+    position: relative;
+    width: 300px; height: 300px;
+    margin-bottom: 14px;
+  }
+  .wheel-wrap canvas {
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 6px #fff,
+      0 0 0 11px #90c4f5,
+      0 8px 28px rgba(26,95,168,0.22);
+    display: block;
+  }
+  .pointer {
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 13px solid transparent;
+    border-right: 13px solid transparent;
+    border-top: 30px solid #e63030;
+    filter: drop-shadow(0 2px 4px rgba(200,0,0,0.35));
+    z-index: 10;
+  }
+  .wheel-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    background: #fff;
+    border: 4px solid var(--blue);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    z-index: 6;
+    box-shadow: 0 2px 10px rgba(26,95,168,0.20);
+    pointer-events: none;
+  }
+
+  /* Spin button */
+  .spin-btn {
+    padding: 15px 56px;
+    font-size: 22px;
+    font-weight: 900;
+    font-family: inherit;
+    color: #fff;
+    background: linear-gradient(135deg, #1a7fe8 0%, #1155cc 100%);
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 5px 20px rgba(26,95,168,0.40), 0 0 0 4px #fff, 0 0 0 7px #90c4f5;
+    transition: transform 0.12s, box-shadow 0.12s;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+  }
+  .spin-btn:hover { transform: scale(1.05); box-shadow: 0 8px 28px rgba(26,95,168,0.5), 0 0 0 4px #fff, 0 0 0 7px #90c4f5; }
+  .spin-btn:active { transform: scale(0.97); }
+  .spin-btn:disabled { background: #a9cbee; cursor: not-allowed; transform: none; box-shadow: 0 0 0 4px #fff, 0 0 0 7px #c5dff5; }
+
+  /* Result */
+  .result-box {
+    background: rgba(255,255,255,0.88);
+    border: 2.5px solid #90c4f5;
+    border-radius: 22px;
+    padding: 16px 32px;
+    text-align: center;
+    min-width: 280px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 20px rgba(26,95,168,0.12);
+    min-height: 76px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: all 0.3s;
+  }
+  .result-label { font-size: 12px; color: #2e7abf; margin-bottom: 3px; letter-spacing: 1px; }
+  .result-name { font-size: 28px; font-weight: 900; color: #1a5fa8; letter-spacing: 2px; }
+  .result-emoji { font-size: 26px; margin-top: 2px; }
+  .result-box.winner {
+    border-color: #f5a623;
+    box-shadow: 0 4px 24px rgba(245,166,35,0.25), 0 0 0 4px #fff6e0;
+    animation: winner-pulse 0.6s ease;
+  }
+  @keyframes winner-pulse {
+    0%{transform:scale(0.92);} 60%{transform:scale(1.06);} 100%{transform:scale(1);}
+  }
+
+  /* Manage section */
+  .manage-box {
+    background: rgba(255,255,255,0.78);
+    border: 1.5px solid #b8dcff;
+    border-radius: 18px;
+    padding: 18px 20px;
+    width: 100%;
+    box-shadow: 0 2px 12px rgba(26,95,168,0.08);
+  }
+  .manage-title {
+    font-size: 14px; font-weight: 700; color: #1a5fa8;
+    margin-bottom: 12px; letter-spacing: 1px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .items-grid {
+    display: flex; flex-wrap: wrap; gap: 7px;
+    margin-bottom: 14px;
+  }
+  .item-tag {
+    background: linear-gradient(135deg, #ddeeff, #cce8ff);
+    color: #1a5fa8;
+    border: 1.5px solid #90c4f5;
+    border-radius: 24px;
+    padding: 5px 10px 5px 14px;
+    font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; gap: 5px;
+    box-shadow: 0 1px 4px rgba(26,95,168,0.08);
+    transition: box-shadow 0.15s;
+  }
+  .item-tag:hover { box-shadow: 0 2px 8px rgba(26,95,168,0.18); }
+  .del-btn {
+    background: none; border: none;
+    color: #e63030; cursor: pointer;
+    font-size: 14px; line-height: 1;
+    padding: 0 2px; border-radius: 50%;
+    transition: background 0.1s;
+  }
+  .del-btn:hover { background: #ffeaea; }
+  .add-row { display: flex; gap: 8px; }
+  .add-row input {
+    flex: 1; padding: 9px 14px;
+    border-radius: 24px;
+    border: 2px solid #90c4f5;
+    font-size: 14px; font-family: inherit;
+    outline: none;
+    background: #f0f8ff; color: #1a5fa8;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .add-row input:focus { border-color: #1a7fe8; background: #fff; }
+  .add-btn {
+    padding: 9px 20px;
+    background: linear-gradient(135deg, #1a7fe8, #1155cc);
+    color: #fff; border: none; border-radius: 24px;
+    font-size: 14px; font-weight: 700; font-family: inherit;
+    cursor: pointer; white-space: nowrap;
+    transition: opacity 0.15s, transform 0.1s;
+    box-shadow: 0 2px 8px rgba(26,95,168,0.25);
+  }
+  .add-btn:hover { opacity: 0.9; transform: scale(1.03); }
+
+  .footer { margin-top: 24px; font-size: 11px; color: #7aabd4; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+
+<div class="bg-stars" id="bgStars"></div>
+
+<div class="content">
+  <!-- Angel -->
+  <div class="dora-wrap">
+    <svg width="130" height="130" viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg">
+      <!-- halo glow -->
+      <ellipse cx="65" cy="10" rx="22" ry="6" fill="none" stroke="#f5c842" stroke-width="4.5" stroke-linecap="round" opacity="0.85"/>
+      <ellipse cx="65" cy="10" rx="22" ry="6" fill="none" stroke="#ffe97a" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+
+      <!-- wings left -->
+      <ellipse cx="22" cy="72" rx="18" ry="11" fill="#e8f4ff" stroke="#b8dcff" stroke-width="1.5" transform="rotate(-30,22,72)"/>
+      <ellipse cx="18" cy="85" rx="13" ry="8" fill="#d6eeff" stroke="#b8dcff" stroke-width="1.2" transform="rotate(-20,18,85)"/>
+      <!-- wings right -->
+      <ellipse cx="108" cy="72" rx="18" ry="11" fill="#e8f4ff" stroke="#b8dcff" stroke-width="1.5" transform="rotate(30,108,72)"/>
+      <ellipse cx="112" cy="85" rx="13" ry="8" fill="#d6eeff" stroke="#b8dcff" stroke-width="1.2" transform="rotate(20,112,85)"/>
+
+      <!-- body / dress -->
+      <ellipse cx="65" cy="100" rx="24" ry="22" fill="#fff5f8"/>
+      <ellipse cx="65" cy="100" rx="24" ry="22" fill="none" stroke="#f8c8d8" stroke-width="1.5"/>
+      <!-- dress ruffle bottom -->
+      <path d="M41 112 Q50 122 65 118 Q80 122 89 112" fill="#ffe0ee" stroke="#f8c8d8" stroke-width="1"/>
+
+      <!-- neck -->
+      <rect x="59" y="73" width="12" height="10" rx="5" fill="#ffe4c8"/>
+
+      <!-- head -->
+      <circle cx="65" cy="58" r="26" fill="#ffe4c8"/>
+      <circle cx="65" cy="58" r="26" fill="none" stroke="#f5c0a0" stroke-width="1"/>
+
+      <!-- hair -->
+      <path d="M39 52 Q40 28 65 26 Q90 28 91 52" fill="#f5c842" stroke="#e8b030" stroke-width="1"/>
+      <!-- hair strands -->
+      <path d="M39 52 Q34 40 38 30" fill="none" stroke="#f5c842" stroke-width="5" stroke-linecap="round"/>
+      <path d="M91 52 Q96 40 92 30" fill="none" stroke="#f5c842" stroke-width="5" stroke-linecap="round"/>
+      <path d="M52 27 Q50 18 55 14" fill="none" stroke="#f5c842" stroke-width="4" stroke-linecap="round"/>
+      <path d="M65 26 Q65 17 65 13" fill="none" stroke="#f5c842" stroke-width="4" stroke-linecap="round"/>
+      <path d="M78 27 Q80 18 75 14" fill="none" stroke="#f5c842" stroke-width="4" stroke-linecap="round"/>
+
+      <!-- eyes -->
+      <ellipse cx="55" cy="58" rx="5.5" ry="6" fill="#4a2c0a"/>
+      <ellipse cx="75" cy="58" rx="5.5" ry="6" fill="#4a2c0a"/>
+      <!-- eye shine -->
+      <circle cx="57" cy="56" r="2" fill="#fff"/>
+      <circle cx="77" cy="56" r="2" fill="#fff"/>
+      <!-- eyelashes -->
+      <line x1="50" y1="54" x2="47" y2="51" stroke="#4a2c0a" stroke-width="1.2" stroke-linecap="round"/>
+      <line x1="52" y1="52" x2="51" y2="49" stroke="#4a2c0a" stroke-width="1.2" stroke-linecap="round"/>
+      <line x1="80" y1="54" x2="83" y2="51" stroke="#4a2c0a" stroke-width="1.2" stroke-linecap="round"/>
+      <line x1="78" y1="52" x2="79" y2="49" stroke="#4a2c0a" stroke-width="1.2" stroke-linecap="round"/>
+
+      <!-- eyebrows -->
+      <path d="M49 51 Q55 48 61 51" fill="none" stroke="#c8860a" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M69 51 Q75 48 81 51" fill="none" stroke="#c8860a" stroke-width="1.8" stroke-linecap="round"/>
+
+      <!-- blush -->
+      <ellipse cx="47" cy="65" rx="7" ry="4" fill="#f8a0b0" opacity="0.55"/>
+      <ellipse cx="83" cy="65" rx="7" ry="4" fill="#f8a0b0" opacity="0.55"/>
+
+      <!-- nose -->
+      <ellipse cx="65" cy="67" rx="2.5" ry="1.8" fill="#f0a080" opacity="0.8"/>
+
+      <!-- mouth smile -->
+      <path d="M57 73 Q65 81 73 73" fill="none" stroke="#e07080" stroke-width="2.2" stroke-linecap="round"/>
+
+      <!-- arms -->
+      <ellipse cx="40" cy="92" rx="8" ry="5" fill="#ffe4c8" transform="rotate(40,40,92)"/>
+      <ellipse cx="90" cy="92" rx="8" ry="5" fill="#ffe4c8" transform="rotate(-40,90,92)"/>
+
+      <!-- magic wand -->
+      <line x1="92" y1="95" x2="108" y2="79" stroke="#f5c842" stroke-width="2.5" stroke-linecap="round"/>
+      <polygon points="108,72 111,79 104,79" fill="#f5c842"/>
+      <circle cx="108" cy="74" r="4" fill="#fff" stroke="#f5c842" stroke-width="2"/>
+      <!-- sparkles -->
+      <circle cx="116" cy="68" r="2" fill="#f5c842" opacity="0.9"/>
+      <circle cx="120" cy="76" r="1.5" fill="#ffe97a" opacity="0.7"/>
+      <circle cx="112" cy="63" r="1.5" fill="#fff" opacity="0.9"/>
+    </svg>
+  </div>
+
+  <div class="badge">✨ 小天使今晚幫你決定 ✨</div>
+  <h1 class="main-title">今晚吃什麼？</h1>
+  <p class="sub-title">懶得想的時候，就讓轉盤決定吧！</p>
+
+  <!-- Wheel -->
+  <div class="wheel-wrap">
+    <div class="pointer"></div>
+    <canvas id="wheelCanvas" width="600" height="600"></canvas>
+    <div class="wheel-center">🔔</div>
+  </div>
+
+  <button class="spin-btn" id="spinBtn" onclick="spinWheel()">轉 !</button>
+
+  <div class="result-box" id="resultBox">
+    <div class="result-label">等待命運的裁決...</div>
+    <div class="result-name">？</div>
+  </div>
+
+  <!-- Manage -->
+  <div class="manage-box">
+    <div class="manage-title">🍽 店家清單（點 ✕ 可刪除）</div>
+    <div class="items-grid" id="itemsGrid"></div>
+    <div class="add-row">
+      <input id="newItem" type="text" placeholder="新增店家名稱" maxlength="12" onkeydown="if(event.key==='Enter')addItem()"/>
+      <button class="add-btn" onclick="addItem()">＋ 新增</button>
+    </div>
+  </div>
+
+  <div class="footer">用愛製作 · 今晚不動腦 👼</div>
+</div>
+
+<script>
+// Background stars
+(function(){
+  const c = document.getElementById('bgStars');
+  for(let i=0;i<28;i++){
+    const s = document.createElement('div');
+    s.className='star';
+    const sz = Math.random()*5+3;
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s`;
+    c.appendChild(s);
+  }
+})();
+
+const COLORS = [
+  '#1a7fe8','#e63030','#f5a623','#27ae60','#9b59b6',
+  '#e67e22','#2ecc71','#e91e8c','#00bcd4','#ff5722',
+  '#3f51b5','#009688','#f44336','#8e44ad','#16a085'
+];
+const FOOD_EMOJI = ['🍜','🍔','🍱','🥗','🍛','🍝','🥩','🍣','🍲','🥡','🍤','🥘','🫕','🍞','🍗'];
+
+let items = ['初喚','麥當勞','金記','小麵子','悟饕','黑肉麵','金玉堂','向上潤餅','想不出來','黑肉麵','小西貢','一稻一禾'];
+let spinning = false;
+let angle = 0;
+
+const canvas = document.getElementById('wheelCanvas');
+const ctx = canvas.getContext('2d');
+
+function drawWheel(rot) {
+  const W = canvas.width, cx = W/2, cy = W/2, r = W/2 - 10;
+  ctx.clearRect(0,0,W,W);
+  const n = items.length;
+  const arc = (2*Math.PI)/n;
+
+  for(let i=0;i<n;i++){
+    const start = rot + i*arc - Math.PI/2;
+    const end = start + arc;
+    // slice
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,start,end);
+    ctx.closePath();
+    ctx.fillStyle = COLORS[i%COLORS.length];
+    ctx.fill();
+    // border
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    // text
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.rotate(start + arc/2);
+    ctx.textAlign = 'right';
+    const fSize = n > 14 ? 16 : (n > 10 ? 19 : 22);
+    ctx.font = `700 ${fSize}px 'Noto Sans TC','Microsoft JhengHei',sans-serif`;
+    ctx.fillStyle = 'rgba(255,255,255,0.97)';
+    ctx.shadowColor = 'rgba(0,0,0,0.35)';
+    ctx.shadowBlur = 5;
+    ctx.fillText(items[i], r - 16, fSize*0.38);
+    ctx.restore();
+  }
+  // outer ring
+  ctx.beginPath();
+  ctx.arc(cx,cy,r,0,2*Math.PI);
+  ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+}
+
+function spinWheel() {
+  if(spinning || items.length < 2) return;
+  spinning = true;
+  document.getElementById('spinBtn').disabled = true;
+  document.getElementById('resultBox').className = 'result-box';
+  document.getElementById('resultBox').innerHTML = `<div class="result-label">轉動中...</div><div class="result-emoji">🌀</div>`;
+
+  const extraSpins = (Math.floor(Math.random()*4)+6) * 2 * Math.PI;
+  const extra = Math.random() * 2 * Math.PI;
+  const totalRot = extraSpins + extra;
+  const duration = 4200 + Math.random()*1600;
+  const startAngle = angle;
+  const startTime = performance.now();
+
+  function easeOut(t){ return 1 - Math.pow(1-t, 4); }
+
+  function animate(now){
+    const elapsed = now - startTime;
+    const t = Math.min(elapsed/duration, 1);
+    const cur = startAngle + totalRot * easeOut(t);
+    angle = cur;
+    drawWheel(cur);
+    if(t < 1){
+      requestAnimationFrame(animate);
+    } else {
+      spinning = false;
+      document.getElementById('spinBtn').disabled = false;
+      showResult(cur);
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+function showResult(rot) {
+  const n = items.length;
+  const arc = (2*Math.PI)/n;
+  const normalized = (((-rot % (2*Math.PI)) + 2*Math.PI) % (2*Math.PI));
+  const idx = Math.floor(normalized / arc) % n;
+  const winner = items[idx];
+  const em = FOOD_EMOJI[idx % FOOD_EMOJI.length];
+  const box = document.getElementById('resultBox');
+  box.className = 'result-box winner';
+  box.innerHTML = `<div class="result-label">今晚就吃</div><div class="result-name">${winner}</div><div class="result-emoji">${em}</div>`;
+}
+
+function renderItems() {
+  const grid = document.getElementById('itemsGrid');
+  grid.innerHTML = '';
+  items.forEach((item, i) => {
+    const tag = document.createElement('div');
+    tag.className = 'item-tag';
+    tag.innerHTML = `${item}<button class="del-btn" onclick="removeItem(${i})" title="刪除">✕</button>`;
+    grid.appendChild(tag);
+  });
+}
+
+function removeItem(i) {
+  if(items.length <= 2){ alert('至少需要保留 2 個選項！'); return; }
+  items.splice(i, 1);
+  renderItems();
+  drawWheel(angle);
+}
+
+function addItem() {
+  const inp = document.getElementById('newItem');
+  const val = inp.value.trim();
+  if(!val){ alert('請輸入店家名稱'); return; }
+  if(items.includes(val)){ alert('這家已經在清單裡了！'); return; }
+  items.push(val);
+  inp.value = '';
+  renderItems();
+  drawWheel(angle);
+}
+
+renderItems();
+drawWheel(0);
+</script>
+</body>
+</html>
